@@ -121,3 +121,51 @@ jobs:
           for result in ${RESULTS}; do
             [ "${result}" = "success" ] || { echo "::error::a gated job ended ${result}"; exit 1; }
           done
+
+  # GitHub Pages (R73a): only the site files are published, never the house
+  # files (AGENTS.md, CONTRIBUTING.md, wiki/, scripts/, tests). Pages source is
+  # "GitHub Actions"; this job runs only after ci-gate passed on a push to main.
+  # A new top-level site file or directory joins SITE below.
+  deploy:
+    name: deploy pages
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    needs: [ci-gate]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write # publish the site artifact to GitHub Pages
+      id-token: write # deploy-pages proves the run's identity over OIDC
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Stage the site files only
+        run: |
+          set -euo pipefail
+          mkdir -p "${RUNNER_TEMP}/site"
+          while read -r path; do
+            [ -n "${path}" ] && cp -R -- "${path}" "${RUNNER_TEMP}/site/"
+          done <<'SITE'
+            404.html
+            assets
+            css
+            fonts
+            index.html
+            js
+            manifest.webmanifest
+            sw.js
+            version.json
+          SITE
+          ls -A "${RUNNER_TEMP}/site"
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: ${{ runner.temp }}/site
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
