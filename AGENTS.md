@@ -150,7 +150,7 @@ of the French bar. [`CONTRIBUTING.md`](CONTRIBUTING.md) and
 - **Content is law, so every card carries its source.** Topics live in
   `js/data/`, one file per block of the official programme, each with the same
   shape (`sources`, `principes`, `accroche`, `plan`, `cles`, `cartes`, `qcm`,
-  `jury`, `cas`). A correction needs the applicable text and its article; the
+  `jury`, `cas`, and an optional second case `cas2`). A correction needs the applicable text and its article; the
   test suite refuses an incomplete topic, a card without a source or a drift
   from the official programme.
 - **No `innerHTML` on data that is not in this repository.**
