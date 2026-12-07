@@ -6,10 +6,10 @@ notes.
 
 ## What this is
 
-Deonto Flash: a French-language trainer for the thirty-minute oral exam on
-the ethics and professional rules of the French bar. Plain HTML, CSS and ES
-modules served by GitHub Pages from the root of `main`. No build, no runtime
-dependency, nothing leaves the browser.
+Deonto Flash: a French-language trainer for the thirty-minute oral exam on the
+ethics and professional rules of the French bar. Plain HTML, CSS and ES modules
+served by GitHub Pages (deployed by the `ci.yml` job `deploy pages`, site files
+only). No build, no runtime dependency, nothing leaves the browser.
 
 ## Commands
 

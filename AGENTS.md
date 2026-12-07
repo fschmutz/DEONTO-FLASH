@@ -154,9 +154,11 @@ of the French bar. [`CONTRIBUTING.md`](CONTRIBUTING.md) and
   test suite refuses an incomplete topic, a card without a source or a drift
   from the official programme.
 - **No `innerHTML` on data that is not in this repository.**
-- **Pages serves the repository root of `main`** (`.nojekyll`, no build). A new
-  app file joins the `COQUE` list in `sw.js`; `APP_VERSION` in `js/version.js`
-  and `version.json` stay equal.
+- **Pages deploys from `ci.yml`, job `deploy pages`** (after `ci-gate`, on a
+  push to `main`; only the paths in its `SITE` list are published, so the
+  house files stay off the live site; a new top-level site file joins `SITE`).
+  A new app file joins the `COQUE` list in `sw.js`; `APP_VERSION` in
+  `js/version.js` and `version.json` stay equal.
 - **Language exception to section 6.** The app, its content, `README.md`,
   `CONTRIBUTING.md`, `SECURITY.md`, `wiki/` and code comments are French by
   design, with typographic apostrophes in visible text. The house files
