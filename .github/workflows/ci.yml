@@ -1,0 +1,123 @@
+name: ci
+
+# The one gate. Every job below fans into `ci-gate`, the single context a
+# branch ruleset requires: add a job here, add it to `ci-gate.needs`.
+#
+# Shared with every house repository: workflow syntax (actionlint), every
+# action pinned to a full commit SHA, and .pre-commit-config.yaml on every file
+# (gitleaks, hygiene). Plus this repository's own
+# test suite: `npm test` (node --test, no dependencies, no build).
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  actionlint:
+    name: workflow syntax
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Lint workflow files
+        # The release tarball, checked against its pinned digest: a script piped
+        # from a mutable tag would run whatever the tag points at today. Bump
+        # both lines together from the release's checksums.txt.
+        env:
+          ACTIONLINT_VERSION: "1.7.12"
+          ACTIONLINT_SHA256: "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8"
+        run: |
+          set -euo pipefail
+          tgz="${RUNNER_TEMP}/actionlint.tar.gz"
+          curl -sSfLo "${tgz}" \
+            "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          echo "${ACTIONLINT_SHA256}  ${tgz}" | sha256sum -c -
+          tar -xzf "${tgz}" -C "${RUNNER_TEMP}" actionlint
+          "${RUNNER_TEMP}/actionlint" -color
+
+  pinned:
+    name: pinned actions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # A tag is mutable: `v7` moves, and a compromised release moves it onto
+      # the runner holding this repository's token.
+      - name: Every action is pinned to a full commit SHA
+        run: |
+          set -euo pipefail
+          bad=0
+          while IFS= read -r match; do
+            file="${match%%:*}"
+            rest="${match#*:}"
+            lineno="${rest%%:*}"
+            content="${rest#*:}"
+            spec="${content#*uses:}"
+            spec="${spec%%#*}"
+            spec="$(printf '%s' "${spec}" | tr -d '[:space:]')"
+            case "${spec}" in
+              ./*|docker://*) continue ;;
+            esac
+            ref="${spec##*@}"
+            if ! printf '%s' "${ref}" | grep -qE '^[0-9a-f]{40}$'; then
+              echo "::error file=${file},line=${lineno}::uses: ${spec} is not pinned to a full commit SHA, see CONTRIBUTING.md, Workflows"
+              bad=1
+            fi
+          done < <(grep -rHnE '^[[:space:]]*(-[[:space:]]+)?uses:[[:space:]]' .github/workflows/)
+          exit "${bad}"
+
+  pre-commit:
+    name: pre-commit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/pre-commit
+          key: pre-commit-${{ runner.os }}-${{ hashFiles('.pre-commit-config.yaml') }}
+      - name: Every hook on every file
+        env:
+          PRE_COMMIT_VERSION: "4.6.0"
+        run: pipx run --spec "pre-commit==${PRE_COMMIT_VERSION}" pre-commit run --all-files --show-diff-on-failure
+
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - run: npm test
+
+  ci-gate:
+    name: ci-gate
+    if: ${{ always() }}
+    needs: [actionlint, pinned, pre-commit, test]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every job above passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          set -euo pipefail
+          echo "results: ${RESULTS}"
+          for result in ${RESULTS}; do
+            [ "${result}" = "success" ] || { echo "::error::a gated job ended ${result}"; exit 1; }
+          done
