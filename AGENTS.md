@@ -3,12 +3,12 @@
 The house contract for every AI assistant working in this repository: Cursor,
 Claude Code, Copilot, Codex, and whatever replaces them next.
 
-This file is the single contract. `CLAUDE.md` and `.github/copilot-instructions.md`
-are pointers to it, not second opinions. When they disagree with this file, this
+This file is the single contract. `CLAUDE.md` is a pointer to it, not a second
+opinion. When they disagree with this file, this
 file wins; fix the pointer.
 
-Humans: the same rules apply to you, in longer form, in
-[`CONTRIBUTING.md`](CONTRIBUTING.md).
+Humans: the same rules apply to you. [`CONTRIBUTING.md`](CONTRIBUTING.md) covers
+content and interface contributions only (sources, tests, visual checks).
 
 **Multi-branch repositories.** In a repository with several deploy branches
 (`dev`, `preprod`, `prod`, where a push deploys), `main` in this file means
@@ -157,8 +157,12 @@ of the French bar. [`CONTRIBUTING.md`](CONTRIBUTING.md) and
 - **Pages deploys from `ci.yml`, job `deploy pages`** (after `ci-gate`, on a
   push to `main`; only the paths in its `SITE` list are published, so the
   house files stay off the live site; a new top-level site file joins `SITE`).
-  A new app file joins the `COQUE` list in `sw.js`; `APP_VERSION` in
-  `js/version.js` and `version.json` stay equal.
+  A new app file joins the `COQUE` list in `sw.js`; a version bump moves
+  `APP_VERSION` in `js/version.js`, `version.json` and `CACHE` in `sw.js`
+  together. `test/surface-site.test.mjs` fails on any drift between `SITE`,
+  `COQUE` and the three versions.
+- **Every `uses:` is pinned to a full commit SHA**, its tag in a trailing
+  comment; the `pinned` job in `ci.yml` fails otherwise.
 - **Language exception to section 6.** The app, its content, `README.md`,
   `CONTRIBUTING.md`, `SECURITY.md`, `wiki/` and code comments are French by
   design, with typographic apostrophes in visible text. The house files
