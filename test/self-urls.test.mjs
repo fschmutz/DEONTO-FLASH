@@ -14,11 +14,12 @@ const RACINE = join(dirname(fileURLToPath(import.meta.url)), '..');
 const NOM = 'DEONTO-FLASH';
 const BASE = `https://fschmutz.github.io/${NOM}/`;
 
-// Any spelling of the repo name, in a Pages URL, a github.com URL or a
-// root-absolute path; group 1 is the name as written.
-const MOTIF = /(?:github\.io\/|github\.com\/fschmutz\/|["'(]\/)(deonto-flash)(?=[/"')#?\s]|$)/gim;
+// Any spelling of the repo name, in a Pages URL, a github.com or raw URL or a
+// root-absolute path (quoted, in url() or unquoted after =); group 1 is the name
+// as written. The name must end there: `.git`, `,` or `>` after it still count.
+const MOTIF = /(?:github\.io\/|(?:github\.com|githubusercontent\.com)\/fschmutz\/|["'(=]\/)(deonto-flash)(?![\w-])/gi;
 
-export function mauvaisesReferences(texte) {
+function mauvaisesReferences(texte) {
   const trouvees = [];
   for (const m of texte.matchAll(MOTIF)) {
     if (m[1] !== NOM) trouvees.push(m[0]);
@@ -34,7 +35,13 @@ test('le détecteur refuse toute autre casse du nom', () => {
     'https://github.com/fschmutz/deonto-flash/wiki',
     'https://github.com/fschmutz/deonto-flash)',
     '<link href="/deonto-flash/css/app.css">',
-    "url('/deonto-flash/fonts/x.woff2')"
+    "url('/deonto-flash/fonts/x.woff2')",
+    'git clone https://github.com/fschmutz/deonto-flash.git',
+    '<https://fschmutz.github.io/deonto-flash>',
+    'https://fschmutz.github.io/deonto-flash, y',
+    '[app](fschmutz.github.io/deonto-flash]',
+    '<a href=/deonto-flash/x>',
+    'https://raw.githubusercontent.com/fschmutz/deonto-flash/main/README.md'
   ]) {
     assert.equal(mauvaisesReferences(mauvais).length, 1, mauvais);
   }
@@ -51,12 +58,12 @@ test('le détecteur refuse toute autre casse du nom', () => {
 });
 
 test('aucun fichier suivi ne référence le site ou le dépôt sous une autre casse', () => {
-  const fichiers = execFileSync('git', ['ls-files', '-z'], { cwd: RACINE, encoding: 'utf8' })
+  // Every tracked text file naming the repo in any case (binary files skipped
+  // by -I). This file holds the wrong spellings on purpose, as fixtures.
+  const fichiers = execFileSync('git', ['grep', '-I', '-l', '-i', '-z', 'deonto-flash'], { cwd: RACINE, encoding: 'utf8' })
     .split('\0')
-    .filter((f) => /\.(html|md|mjs|js|css|json|webmanifest|ya?ml|py|txt)$/.test(f))
-    // This file holds the wrong spellings on purpose, as detector fixtures.
-    .filter((f) => f !== 'test/self-urls.test.mjs');
-  assert.ok(fichiers.length > 10, 'git ls-files a trouvé trop peu de fichiers');
+    .filter((f) => f && f !== 'test/self-urls.test.mjs');
+  assert.ok(fichiers.includes('index.html'), 'git grep n’a pas vu index.html');
   const fautes = [];
   for (const f of fichiers) {
     const texte = readFileSync(join(RACINE, f), 'utf8');
@@ -67,8 +74,8 @@ test('aucun fichier suivi ne référence le site ou le dépôt sous une autre ca
 
 test('index.html annonce l’adresse réelle du site', () => {
   const html = readFileSync(join(RACINE, 'index.html'), 'utf8');
-  assert.match(html, new RegExp(`<link rel="canonical" href="${BASE}">`));
-  assert.match(html, new RegExp(`<meta property="og:url" content="${BASE}">`));
+  assert.ok(html.includes(`<link rel="canonical" href="${BASE}">`), 'canonical');
+  assert.ok(html.includes(`<meta property="og:url" content="${BASE}">`), 'og:url');
   for (const m of html.matchAll(/content="(https:\/\/fschmutz\.github\.io\/[^"]+)"/g)) {
     assert.ok(m[1].startsWith(BASE), m[1]);
     const local = m[1].slice(BASE.length);
