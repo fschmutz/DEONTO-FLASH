@@ -181,6 +181,6 @@ of the French bar. [`CONTRIBUTING.md`](CONTRIBUTING.md) and
 | `css/`, `fonts/`        | Styles and the self-hosted woff2 fonts (OFL)                     |
 | `assets/`               | Icons, social card, README screenshots                           |
 | `test/`                 | `node --test` suites, run by `npm test`                          |
-| `scripts/`              | Playwright visual QA, learner walkthrough, icon generator, and the attribution guard with its tests |
-| `wiki/`                 | Source of the GitHub wiki pages                                  |
-| `.github/workflows/`    | `ci.yml` (the gate) and `attribution-guard.yml`                  |
+| `scripts/`              | Playwright visual QA, learner walkthrough, icon generator, the attribution guard with its tests, and `wiki-sync.sh` (run by the wiki workflow only) |
+| `wiki/`                 | Source of the GitHub wiki. Edit here, never in the GitHub wiki UI: the `wiki` workflow publishes it on every push to `main` (`scripts/wiki-sync.sh`), nobody pushes the wiki by hand |
+| `.github/workflows/`    | `ci.yml` (the gate and Pages), `attribution-guard.yml` and `wiki.yml` (wiki publish) |
