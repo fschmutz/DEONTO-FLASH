@@ -1,0 +1,84 @@
+{
+ "ts": "2026-12-18T09:30:39Z",
+ "skill": "sota-2030",
+ "session": "76656aa9-7f70-4553-9c59-d6c1fca218df",
+ "verdict": "fixed",
+ "findings_open": 0,
+ "report": "template drift fixed: attribution guard resynced (base-branch allow list, tool-named co-author), wiki-sync suite adopted, shell suites wired into ci test job; check-json restore held by hook-trust (repo row)",
+ "reason": "",
+ "fallback": false,
+ "repos": [
+  {
+   "repo": "DEONTO-FLASH",
+   "remote": "git@github.com:fschmutz/DEONTO-FLASH.git",
+   "from": "5925f8d9f2e4d83fa53bea825ceaa3b39968202b",
+   "to": "4ad659fbea575b9424cfff2e997d7a11efa3d70a",
+   "commits": [
+    {
+     "sha": "c25e574494026c0f6e433af4adf26b0e79f9c7f1",
+     "patch_id": "b511f7b277c635d61220a75e6b352472b8ca468b"
+    },
+    {
+     "sha": "eeffe435e987d15eb3bf238a114ea8bce4d97cbe",
+     "patch_id": "9bc7a1847aafef5f7642654434274d18601539e2"
+    },
+    {
+     "sha": "16e3af6ee7a5429947ed90b2298c3b50732920b8",
+     "patch_id": "aebe5aeaa66375af3bc9eb44dd9ea410e689d4c7"
+    },
+    {
+     "sha": "bfe757330716c734b4fa953c384396b38eaf2c43",
+     "patch_id": "21a78f57e055b0c9bfb4470db0bc6d1a6b6182c4"
+    },
+    {
+     "sha": "7811d23cc9cb3a63e8fd4815a5338e68d6155bdc",
+     "patch_id": "9b054ec3a7aeea82f1ba5a6cf377daa2b0abb406"
+    },
+    {
+     "sha": "e95fd2d1f3b47ce818c1b77ef9cec42c4bec99ea",
+     "patch_id": "44bd7be71ec83f6087622027067209d7a7344b13"
+    },
+    {
+     "sha": "5e1e13415a71f2954f5a798b25cc6d622d558f1f",
+     "patch_id": "03478a378f3560b160b9c5e0189d0f789283ddeb"
+    },
+    {
+     "sha": "12e08b6bc56e68f75500287f43122d7d086787fe",
+     "patch_id": "e53a7683d86b85c56ee496322052257f2bb1292e"
+    },
+    {
+     "sha": "9ea2bc655ae6497d1b1202494679968733d5752e",
+     "patch_id": "07fca1ab9eeeb6b0c6f6da4937220b0d0791b36a"
+    },
+    {
+     "sha": "f2c3ac58b007814697484366210f3dac9e679550",
+     "patch_id": "0b6096ca5f388f4fc185f61b7358d2c29a2fee38"
+    },
+    {
+     "sha": "25f2bce0338eed5312b722b5434f33ce1abf6a0f",
+     "patch_id": "718f1c06b404d14f2f6f4173b129e2bf52363d44"
+    },
+    {
+     "sha": "64248e155a7f8bce6738cf37fa8d313a75e5368e",
+     "patch_id": "6f79526127134208f86e12aca13a733cba9f574c"
+    },
+    {
+     "sha": "a831db566ea4df15d816856a4ac13da8e4b2c760",
+     "patch_id": "76c4a3c8eb23e8ec456eebbc7c16fb15e495c033"
+    },
+    {
+     "sha": "18c7c5ba7c2051557a8bc6af83650d0aa2c311fa",
+     "patch_id": "493c835d9e99919abda0c925706ffd2c4fd38133"
+    },
+    {
+     "sha": "e252bb908d8e1cf630d6e8aaf82b88fdce6a0fe4",
+     "patch_id": "c4c2ae44bf691e20b446dd1b96d98374f4c3e54f"
+    },
+    {
+     "sha": "4ad659fbea575b9424cfff2e997d7a11efa3d70a",
+     "patch_id": "a090e2a18fe5713fb1f986163be96075893ae0d7"
+    }
+   ]
+  }
+ ]
+}
