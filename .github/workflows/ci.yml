@@ -105,6 +105,11 @@ jobs:
         with:
           node-version: "24"
       - run: npm test
+      # The house scripts' own suites (template copies, plain bash, no network).
+      - name: Attribution guard suite
+        run: ./scripts/tests/attribution-guard-test.sh
+      - name: Wiki sync suite
+        run: ./scripts/tests/wiki-sync-test.sh
 
   ci-gate:
     name: ci-gate
