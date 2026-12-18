@@ -43,7 +43,7 @@ run_case() {
   local name="$1" want_status="$2" want_text="$3" output status
   shift 3
   output="$(env -u GITHUB_EVENT_PATH -u GITHUB_EVENT_NAME -u GITHUB_REPOSITORY \
-    -u GH_TOKEN -u GITHUB_TOKEN \
+    -u GITHUB_BASE_REF -u GH_TOKEN -u GITHUB_TOKEN \
     GITHUB_ACTIONS=false ATTRIBUTION_ALLOW="${case_allow}" \
     ATTRIBUTION_ALLOW_FILE="${FIXTURES}/allow-owner.txt" timeout 10 "${GUARD}" "$@" 2>&1)"
   status=$?
@@ -182,6 +182,19 @@ run_case "a trailer naming the owner passes" 0 "no foreign attribution" \
 run_case "a trailer naming an agent fails" 1 "Co-authored-by: <cursoragent@cursor.com>" \
   --commits-file "${FIXTURES}/commits-agent-trailer.json" --commits-only
 
+# An allow-listed address does not make a tool a co-author: the name beside it
+# is checked as it is for the author and the committer, and a human whose name
+# collides is exempted the same way, by a name: entry.
+run_case "a trailer with an allowed address under a tool name fails" 1 "Co-authored-by name \"Claude\" reads as a tool" \
+  --commits-file "${FIXTURES}/commits-tool-coauthor.json" --commits-only
+
+run_case "a trailer naming a colliding human fails by default" 1 "Co-authored-by name \"Jean-Claude Dubois\" reads as a tool" \
+  --commits-file "${FIXTURES}/commits-human-coauthor.json" --commits-only
+
+case_allow="name:Jean-Claude Dubois"
+run_case "a name: entry exempts that co-author" 0 "no foreign attribution" \
+  --commits-file "${FIXTURES}/commits-human-coauthor.json" --commits-only
+
 run_case "an agent footer in a commit message fails" 1 "link to an assistant product page" \
   --commits-file "${FIXTURES}/commits-agent-footer.json" --commits-only
 
@@ -253,6 +266,54 @@ run_case "an edited event in the runner's env does not reach a case" 0 "no forei
 if [ -n "${saved_event_set}" ]; then export GITHUB_EVENT_PATH="${saved_event_path}"; else unset GITHUB_EVENT_PATH; fi
 if [ -n "${saved_repository_set}" ]; then export GITHUB_REPOSITORY="${saved_repository}"; else unset GITHUB_REPOSITORY; fi
 rm -f "${runner_event}"
+
+# --- on a pull request, the base branch's allow-list decides --------------------
+
+# The runner sets GITHUB_BASE_REF on a pull request. The allow-list is then read
+# from the base branch through the API, never from the checkout, which is the
+# pull request's own copy: here that copy already names the deputy it needs.
+# The stub answers only the raw contents request for the base branch's file,
+# from $STUB_BASE_LIST, and fails when $STUB_BASE_LIST is unset.
+base_stub="${scratch}/gh-base"
+base_checkout="${scratch}/pr-checkout"
+mkdir -p "${base_stub}" "${base_checkout}/.github"
+printf 'owner@example.com\ndeputy@example.com\n' >"${base_checkout}/.github/attribution-allow.txt"
+cat >"${base_stub}/gh" <<'STUB'
+#!/bin/sh
+case "$*" in
+  *"application/vnd.github.raw+json"*"repos/owner/repo/contents/.github/attribution-allow.txt?ref=main"*)
+    [ -n "${STUB_BASE_LIST+set}" ] || exit 1
+    printf '%b' "${STUB_BASE_LIST}"
+    ;;
+  *) exit 99 ;;
+esac
+STUB
+chmod +x "${base_stub}/gh"
+
+# base_case NAME WANT_STATUS WANT_TEXT [ATTRIBUTION_ALLOW]: the deputy's commit,
+# run from the pull request's checkout with the runner's pull request context.
+base_case() {
+  local name="$1" want_status="$2" want_text="$3" output status
+  output="$(cd "${base_checkout}" && env -u GITHUB_EVENT_PATH -u GITHUB_EVENT_NAME \
+    -u GH_TOKEN -u GITHUB_TOKEN -u ATTRIBUTION_ALLOW_FILE \
+    PATH="${base_stub}:${PATH}" GITHUB_ACTIONS=false GITHUB_BASE_REF=main \
+    GITHUB_REPOSITORY=owner/repo ATTRIBUTION_ALLOW="${4:-}" \
+    timeout 10 "${OLDPWD}/${GUARD}" \
+    --commits-file "${OLDPWD}/${FIXTURES}/commits-env-allowed.json" --commits-only 2>&1)"
+  status=$?
+  if [ "${status}" -ne "${want_status}" ] || [[ "${output}" != *"${want_text}"* ]]; then
+    fail "${name}: exit ${status}, expected ${want_status} with \"${want_text}\"" "${output}"
+  else
+    ok "${name}"
+  fi
+}
+
+STUB_BASE_LIST='owner@example.com\n' \
+  base_case "the base branch allow-list decides, not the pull request's copy" 1 "author <deputy@example.com>"
+STUB_BASE_LIST='owner@example.com\ndeputy@example.com\n' \
+  base_case "an address on the base branch allow-list passes" 0 "no foreign attribution"
+base_case "a failed base read is an error, never the pull request's copy" 2 "could not read .github/attribution-allow.txt from the base branch main"
+base_case "a failed base read still fails when ATTRIBUTION_ALLOW carries the run" 1 "could not read .github/attribution-allow.txt" "owner@example.com"
 
 # --- refusals -----------------------------------------------------------------
 

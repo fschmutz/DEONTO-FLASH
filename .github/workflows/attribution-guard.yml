@@ -28,7 +28,7 @@ on:
 
 permissions:
   contents: read
-  pull-requests: read # the guard lists the pull request's commits through the API
+  pull-requests: read
 
 concurrency:
   group: attribution-guard-${{ github.event.pull_request.number }}
@@ -46,8 +46,10 @@ jobs:
       - name: The guard still catches what it is for
         run: ./scripts/tests/attribution-guard-test.sh
 
-      # GH_TOKEN is the pull request's own read-only token: the script calls
-      # repos/:repo/pulls/:number/commits, and nothing else. The ATTRIBUTION_ALLOW
+      # GH_TOKEN is the pull request's own read-only token: the script reads the
+      # pull request, its commits, and the base branch's allow file
+      # (repos/:repo/contents/.github/attribution-allow.txt?ref=BASE), and
+      # nothing else; contents: read covers all three. The ATTRIBUTION_ALLOW
       # repository variable adds addresses without writing them in the tree (a
       # repository that treats them as personal data keeps the file empty of
       # them); unset, it adds nothing and the allow file alone applies.

@@ -13,8 +13,10 @@
 #      real human whose name collides with one of those words is exempted by a
 #      `name:` entry, which is the only way past this rule.
 #   2. Commit messages. A `Co-authored-by:` trailer naming an address that is
-#      not on the allow-list, or an assistant footer: "Generated with …", a
-#      cursor.com/agents link, a Claude Code attribution, a robot emoji.
+#      not on the allow-list, or a name that reads as a tool even when the
+#      address is allowed ("Co-authored-by: Claude <owner@…>"), or an
+#      assistant footer: "Generated with …", a cursor.com/agents link, a
+#      Claude Code attribution, a robot emoji.
 #   3. The pull request title and body. The CURSOR_AGENT_PR_BODY_BEGIN/END
 #      markers, an agent run link, an "Open in …" footer image, or "Generated
 #      with Claude Code". Both are editable after the last push, so both are
@@ -28,6 +30,12 @@
 #
 #   .github/attribution-allow.txt   one entry per line, `#` comments
 #   $ATTRIBUTION_ALLOW              the same entries, comma- or newline-separated
+#
+# On a pull request (GITHUB_BASE_REF and the repository set, the default allow
+# file, no ATTRIBUTION_ALLOW_FILE) the file is read from the BASE branch through
+# the API, never from the pull request's own checkout: a pull request that adds
+# its author to its own copy of the list would otherwise vouch for itself. A
+# base read that fails is a violation, never a fallback to the checkout.
 #
 # There is no built-in address: the script is copied byte for byte into
 # repositories with different owners, so the owner is configuration. A missing
@@ -188,9 +196,25 @@ allow_read() {
   done
 }
 
+# allow_from_base: true when the allow-list is the base branch's copy (see the
+# header). ATTRIBUTION_ALLOW_FILE and --allow-file name a file on purpose, and
+# that file is read as named.
+allow_from_base() {
+  [ -n "${GITHUB_BASE_REF:-}" ] && [ -n "${repo}" ] && [ -z "${ATTRIBUTION_ALLOW_FILE:-}" ] &&
+    [ "${allow_file}" = "${DEFAULT_ALLOW_FILE}" ]
+}
+
 load_allow_list() {
-  local bot
-  if [ ! -e "${allow_file}" ]; then
+  local bot base_copy
+  if allow_from_base; then
+    command -v gh >/dev/null 2>&1 || die "gh is required to read ${allow_file} from the base branch"
+    if base_copy="$(gh api -H "Accept: application/vnd.github.raw+json" \
+      "repos/${repo}/contents/${allow_file}?ref=${GITHUB_BASE_REF}")"; then
+      allow_read <<<"${base_copy}"
+    else
+      report "allow-list" "could not read ${allow_file} from the base branch ${GITHUB_BASE_REF} of ${repo}: the pull request's own copy is never used"
+    fi
+  elif [ ! -e "${allow_file}" ]; then
     warn "${allow_file} is missing: write it, one address per line, and commit it"
   elif [ ! -r "${allow_file}" ]; then
     warn "${allow_file} is not readable: check its permissions"
@@ -387,6 +411,10 @@ check_message_line() {
       report "${sha}" "Co-authored-by trailer with no address: ${value}"
     elif ! email_allowed "${email}" author; then
       report "${sha}" "Co-authored-by: <${email}> is not on the attribution allow-list"
+    fi
+    # An allowed address does not make a tool a co-author: the name is checked too.
+    if name_is_tool "${value%%<*}"; then
+      report "${sha}" "Co-authored-by name \"$(trim "${value%%<*}")\" reads as a tool, not a person: exempt a real person with a name: entry in ${allow_file}"
     fi
     return 0
   fi
