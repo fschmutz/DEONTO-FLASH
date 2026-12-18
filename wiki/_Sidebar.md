@@ -11,4 +11,4 @@
 
 ---
 
-[Ouvrir l’application](https://fschmutz.github.io/deonto-flash/)
+[Ouvrir l’application](https://fschmutz.github.io/DEONTO-FLASH/)

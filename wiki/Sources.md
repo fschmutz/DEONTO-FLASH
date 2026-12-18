@@ -27,6 +27,6 @@ l’épreuve.**
 ## Une erreur ?
 
 C’est la contribution la plus utile.
-[Ouvrez une issue « Erreur de droit »](https://github.com/fschmutz/deonto-flash/issues/new?template=erreur-de-droit.yml)
+[Ouvrez une issue « Erreur de droit »](https://github.com/fschmutz/DEONTO-FLASH/issues/new?template=erreur-de-droit.yml)
 en indiquant le sujet, ce qui est écrit, ce qui devrait l’être, et **le texte applicable avec
 son article**. Sans référence, la correction ne peut pas être tranchée.

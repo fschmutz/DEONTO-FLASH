@@ -17,7 +17,7 @@ Mesures en place :
 
 ## Signaler une vulnérabilité
 
-Ouvrez une [issue de sécurité](https://github.com/fschmutz/deonto-flash/security/advisories/new)
+Ouvrez une [issue de sécurité](https://github.com/fschmutz/DEONTO-FLASH/security/advisories/new)
 plutôt qu’une issue publique. Une réponse est apportée sous quinze jours.
 
 ## Ce qui n’est pas une vulnérabilité

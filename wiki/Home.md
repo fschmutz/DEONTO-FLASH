@@ -1,7 +1,7 @@
 # Déonto Flash
 
 Entraînement à l’oral de déontologie et de réglementation professionnelle de la profession
-d’avocat. [Ouvrir l’application](https://fschmutz.github.io/deonto-flash/).
+d’avocat. [Ouvrir l’application](https://fschmutz.github.io/DEONTO-FLASH/).
 
 L’épreuve est un **exposé‑discussion de trente minutes, sans préparation**, devant un jury
 composé d’un avocat, d’un magistrat et d’un universitaire. Le sujet est tiré au sort dans un

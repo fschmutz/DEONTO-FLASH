@@ -4,14 +4,14 @@
 
 **Trente minutes. Aucune préparation. Un jury.**
 
-[![Live](https://img.shields.io/badge/live-fschmutz.github.io-C9A227?style=for-the-badge)](https://fschmutz.github.io/deonto-flash/)
+[![Live](https://img.shields.io/badge/live-fschmutz.github.io-C9A227?style=for-the-badge)](https://fschmutz.github.io/DEONTO-FLASH/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-EAE6DE?style=for-the-badge)](LICENSE)
-[![Privacy](https://img.shields.io/badge/vie_privée-rien_n'est_envoyé-0E1116?style=for-the-badge)](https://github.com/fschmutz/deonto-flash/wiki/Vie-privee)
-[![Wiki](https://img.shields.io/badge/wiki-comment_ça_marche-47A583?style=for-the-badge)](https://github.com/fschmutz/deonto-flash/wiki)
+[![Privacy](https://img.shields.io/badge/vie_privée-rien_n'est_envoyé-0E1116?style=for-the-badge)](https://github.com/fschmutz/DEONTO-FLASH/wiki/Vie-privee)
+[![Wiki](https://img.shields.io/badge/wiki-comment_ça_marche-47A583?style=for-the-badge)](https://github.com/fschmutz/DEONTO-FLASH/wiki)
 
 <img src="assets/apercu-accueil.png" alt="Déonto Flash · tableau de bord : rang, note blanche estimée, six parcours" width="880">
 
-**[Ouvrir l’application →](https://fschmutz.github.io/deonto-flash/)**
+**[Ouvrir l’application →](https://fschmutz.github.io/DEONTO-FLASH/)**
 
 </div>
 
