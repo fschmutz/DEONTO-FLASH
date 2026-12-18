@@ -72,7 +72,7 @@ jobs:
             esac
             ref="${spec##*@}"
             if ! printf '%s' "${ref}" | grep -qE '^[0-9a-f]{40}$'; then
-              echo "::error file=${file},line=${lineno}::uses: ${spec} is not pinned to a full commit SHA, see CONTRIBUTING.md, Workflows"
+              echo "::error file=${file},line=${lineno}::uses: ${spec} is not pinned to a full commit SHA, see AGENTS.md, section 10"
               bad=1
             fi
           done < <(grep -rHnE '^[[:space:]]*(-[[:space:]]+)?uses:[[:space:]]' .github/workflows/)
