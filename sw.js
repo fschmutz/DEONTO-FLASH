@@ -1,5 +1,5 @@
 // Service worker : coque en cache, version.json toujours reseau.
-const CACHE = 'deonto-flash-2026.09.07.3';
+const CACHE = 'deonto-flash-2026.12.26.1';
 
 const COQUE = [
   './',
@@ -14,6 +14,7 @@ const COQUE = [
   './js/store.js',
   './js/fsrs.js',
   './js/version.js',
+  './js/recharger.js',
   './js/mode-fiches.js',
   './js/mode-oral.js',
   './js/mode-exercices.js',
@@ -37,14 +38,23 @@ const COQUE = [
 ];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(COQUE)).then(() => self.skipWaiting()));
+  event.waitUntil(
+    // `reload` saute le cache du navigateur (Pages l'autorise 10 minutes) : sans lui, un
+    // nouveau CACHE pourrait se remplir des fichiers de la version précédente et les garder.
+    caches
+      .open(CACHE)
+      .then((c) => c.addAll(COQUE.map((chemin) => new Request(chemin, { cache: 'reload' }))))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
+    // Toutes les applications du site partagent une origine : keys() liste aussi leurs caches.
     caches
       .keys()
-      .then((cles) => Promise.all(cles.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((cles) => cles.filter((k) => k.startsWith('deonto-flash-') && k !== CACHE))
+      .then((anciens) => Promise.all(anciens.map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -63,7 +73,7 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     caches.match(requete).then((trouve) => {
       if (trouve) return trouve;
-      return fetch(requete)
+      return fetch(requete, { cache: 'no-cache' })
         .then((reponse) => {
           if (reponse && reponse.ok) {
             const copie = reponse.clone();

@@ -8,6 +8,7 @@ import { vueFiches } from './mode-fiches.js';
 import { vueOral } from './mode-oral.js';
 import { vueEntrainement, vueQcm, vueCas, vuePlans } from './mode-exercices.js';
 import { vueProgression } from './vue-progression.js';
+import { rechargerDerniereVersion } from './recharger.js';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');
@@ -411,17 +412,7 @@ async function verifierVersion() {
   }
 }
 
-$('recharger').addEventListener('click', async () => {
-  if ('serviceWorker' in navigator) {
-    const regs = await navigator.serviceWorker.getRegistrations();
-    await Promise.all(regs.map((r) => r.unregister()));
-  }
-  if (window.caches) {
-    const cles = await caches.keys();
-    await Promise.all(cles.map((k) => caches.delete(k)));
-  }
-  location.reload();
-});
+$('recharger').addEventListener('click', () => rechargerDerniereVersion());
 
 router();
 export { SUJETS };

@@ -2,6 +2,15 @@
 
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
+## 2026.12.26.1
+
+### Corrigé
+- Une mise à jour n’efface plus la copie hors ligne des autres applications du même site : seuls
+  les anciens caches de Déonto Flash sont supprimés.
+- Bouton **Recharger** : la nouvelle version est chargée tout de suite, les autres applications
+  gardent leur copie, et sans réseau la copie enregistrée s’ouvre de nouveau.
+- Une mise à jour ne garde plus de fichiers de la version précédente venus du cache du navigateur.
+
 ## 2026.09.07.3
 
 ### Corrigé

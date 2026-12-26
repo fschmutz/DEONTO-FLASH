@@ -25,8 +25,8 @@ Non, et le dire au jury est un bon réflexe. Un plan en deux parties équilibré
 clairement et tenu, vaut mieux qu’un plan « juste » récité.
 
 **Comment forcer la mise à jour ?**
-Un bandeau apparaît lorsqu’une nouvelle version est en ligne. Le bouton « Recharger » vide le
-cache et le service worker.
+Un bandeau apparaît lorsqu’une nouvelle version est en ligne. Le bouton « Recharger » la
+télécharge, l’enregistre pour l’usage hors ligne, puis recharge la page.
 
 **Puis‑je m’en servir pour le CAPA ou une autre épreuve ?**
 Le programme est celui de l’examen de contrôle des connaissances en déontologie et

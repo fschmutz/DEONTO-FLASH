@@ -6,7 +6,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -53,4 +53,11 @@ test('APP_VERSION et version.json annoncent la même version', () => {
 
 test('le nom du cache suit la version', () => {
   assert.equal(serviceWorker().cache, `deonto-flash-${versionApp()}`);
+});
+
+test('chaque module de js/, données comprises, est dans la coque', () => {
+  const { coque } = serviceWorker();
+  for (const f of readdirSync(join(RACINE, 'js'), { recursive: true }).filter((n) => n.endsWith('.js'))) {
+    assert.ok(coque.includes(`./js/${f}`), `COQUE : js/${f} absent, l'application casse hors ligne`);
+  }
 });
