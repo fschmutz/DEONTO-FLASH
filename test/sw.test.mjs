@@ -12,11 +12,11 @@ const CACHE = sw.match(/const CACHE = '([^']+)';/)[1];
 /** Joue une étape de sw.js. `noms` : les caches déjà présents sur l'origine. */
 async function jouer(type, { noms = [], evenement = {} } = {}) {
   const ecouteurs = {};
-  const vu = { ajoutes: [], demandes: [], noms: new Set(noms) };
+  const vu = { ajoutes: [], demandes: [], reprises: 0, noms: new Set(noms) };
   runInNewContext(sw, {
     self: {
       addEventListener: (nom, fn) => { ecouteurs[nom] = fn; },
-      skipWaiting: () => {},
+      skipWaiting: () => { vu.reprises++; },
       clients: { claim: () => {} },
       location: { origin: 'https://x.test' }
     },
@@ -38,7 +38,8 @@ async function jouer(type, { noms = [], evenement = {} } = {}) {
 }
 
 test('rien n’est rangé sans demander au serveur', async () => {
-  const { ajoutes } = await jouer('install');
+  const { ajoutes, reprises } = await jouer('install');
+  assert.equal(reprises, 1, 'le bouton « Recharger » attend une version qui prend la main tout de suite');
   assert.ok(ajoutes.length > 20, 'la coque n’a pas été lue');
   for (const r of ajoutes) assert.equal(r.cache, 'reload', `${r.url ?? r} peut venir du cache du navigateur`);
 
