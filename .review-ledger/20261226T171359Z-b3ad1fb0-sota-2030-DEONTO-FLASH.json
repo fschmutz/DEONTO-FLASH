@@ -1,0 +1,29 @@
+{
+ "ts": "2026-12-26T17:13:59Z",
+ "skill": "sota-2030",
+ "session": "b3ad1fb0-ace3-4d02-9657-27839a09fa43",
+ "reader": "author",
+ "verdict": "clean",
+ "findings_open": 0,
+ "report": "root cause fixed in the worker and the button, both proven in Chrome beside the other games; 16 defects injected, each caught by a test; no new dependency",
+ "reason": "",
+ "fallback": false,
+ "repos": [
+  {
+   "repo": "DEONTO-FLASH",
+   "remote": "git@github.com:fschmutz/DEONTO-FLASH.git",
+   "from": "d386a71f10c2d36c6cde6187152ee91458183b3a",
+   "to": "82d6dc8254145dd594a5317901b4b92b00f69eec",
+   "commits": [
+    {
+     "sha": "440b988eaad7105ad482d13ab6ef71ac0820c2b6",
+     "patch_id": "f0c4c2ef7f3192e5f842faf2c7bb51f4a4420479"
+    },
+    {
+     "sha": "82d6dc8254145dd594a5317901b4b92b00f69eec",
+     "patch_id": "0056d6c63fa089c61a89b44869b4a529de675592"
+    }
+   ]
+  }
+ ]
+}
